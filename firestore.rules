@@ -1,0 +1,283 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: {userId} (matches Firebase Auth UID)
+    // Fields:
+    //   - uid: string (required, immutable, matches userId)
+    //   - fullName: string (required, 2..80 chars)
+    //   - email: string (required, immutable by non-admin, valid email, <=120 chars)
+    //   - phone: string (required, 7..20 chars)
+    //   - role: string (required, one of 'citizen', 'staff', 'admin')
+    //   - ward: string (required, 2..60 chars)
+    //   - createdAt: timestamp (required, immutable)
+    //
+    // Collection: staff_directory
+    // Document ID: {staffId} (matches Cleaning Staff UID)
+    // Fields (non-PII operational directory for Admin assignment):
+    //   - uid: string (required, immutable)
+    //   - fullName: string (required, 2..80 chars)
+    //   - ward: string (required, 2..60 chars)
+    //   - active: bool (required)
+    //   - createdAt: timestamp (required, immutable)
+    //
+    // Collection: complaints
+    // Document ID: {complaintId} (e.g., PWMS-2026-A4K9)
+    // Fields:
+    //   - complaintId: string (required, immutable, matches document ID)
+    //   - citizenUid: string (required, immutable, matches creator UID)
+    //   - citizenName: string (required, immutable, 2..80 chars)
+    //   - category: string (required, enum)
+    //   - severity: string (required, enum)
+    //   - description: string (required, 15..1000 chars)
+    //   - reportedDate: string (required, YYYY-MM-DD)
+    //   - locationText: string (required, 5..200 chars)
+    //   - ward: string (required, 2..60 chars)
+    //   - latitude: number (required, -90..90)
+    //   - longitude: number (required, -180..180)
+    //   - beforeImageData: string (required, compressed data:image/* <= 480000 chars)
+    //   - status: string (required, 'Pending' | 'Assigned' | 'In Progress' | 'Completed')
+    //   - assignedStaffUid: string (required, 0..128 chars)
+    //   - assignedStaffName: string (required, 0..80 chars)
+    //   - resolutionNotes: string (required, 0..1000 chars)
+    //   - proofImageData: string (required, '' or data:image/* <= 480000 chars)
+    //   - createdAt: timestamp (required, immutable)
+    //   - updatedAt: timestamp (required)
+    //   - assignedAt: timestamp (optional)
+    //   - completedAt: timestamp (optional)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function getUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function hasUserDoc() {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function isAuthorizedAdminUid() {
+      return isAuthenticated() && request.auth.uid == 'ClGBib5qD8VsmSrMqw7DE2ADTgl2';
+    }
+
+    function isAdmin() {
+      return isAuthorizedAdminUid();
+    }
+
+    function isStaff() {
+      return hasUserDoc() && getUserRole() == 'staff';
+    }
+
+    function hasOnlyAllowedFields(allowed) {
+      return request.resource.data.keys().hasOnly(allowed);
+    }
+
+    function hasRequiredFields(required) {
+      return request.resource.data.keys().hasAll(required);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function validStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() <= 120 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidImageDataOrEmpty(val, allowEmpty) {
+      return val is string &&
+        ((allowEmpty && val == '') ||
+         (val.size() >= 11 && val.size() <= 480000 && val[0:11] == 'data:image/'));
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUserProfile(data) {
+      return hasOnlyAllowedFields(['uid', 'fullName', 'email', 'phone', 'role', 'ward', 'createdAt']) &&
+        hasRequiredFields(['uid', 'fullName', 'email', 'phone', 'role', 'ward', 'createdAt']) &&
+        validStr(data.uid, 1, 128) &&
+        validStr(data.fullName, 2, 80) &&
+        isValidEmail(data.email) &&
+        validStr(data.phone, 7, 20) &&
+        data.role in ['citizen', 'staff', 'admin'] &&
+        validStr(data.ward, 2, 60) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidStaffDirectory(data) {
+      return hasOnlyAllowedFields(['uid', 'fullName', 'ward', 'active', 'createdAt']) &&
+        hasRequiredFields(['uid', 'fullName', 'ward', 'active', 'createdAt']) &&
+        validStr(data.uid, 1, 128) &&
+        validStr(data.fullName, 2, 80) &&
+        validStr(data.ward, 2, 60) &&
+        data.active is bool &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidComplaintSchema(data) {
+      return hasOnlyAllowedFields([
+          'complaintId', 'citizenUid', 'citizenName', 'category', 'severity',
+          'description', 'reportedDate', 'locationText', 'ward',
+          'latitude', 'longitude', 'beforeImageData', 'status',
+          'assignedStaffUid', 'assignedStaffName', 'resolutionNotes',
+          'proofImageData', 'createdAt', 'updatedAt', 'assignedAt', 'completedAt'
+        ]) &&
+        hasRequiredFields([
+          'complaintId', 'citizenUid', 'citizenName', 'category', 'severity',
+          'description', 'reportedDate', 'locationText', 'ward',
+          'latitude', 'longitude', 'beforeImageData', 'status',
+          'assignedStaffUid', 'assignedStaffName', 'resolutionNotes',
+          'proofImageData', 'createdAt', 'updatedAt'
+        ]) &&
+        validStr(data.complaintId, 8, 24) &&
+        validStr(data.citizenUid, 1, 128) &&
+        validStr(data.citizenName, 2, 80) &&
+        data.category in [
+          'Overflowing Public Bin', 'Illegal Dumping', 'Uncollected Household Waste',
+          'Drainage / Gutter Blockage', 'Construction Debris', 'Organic / Market Waste'
+        ] &&
+        data.severity in ['Low', 'Medium', 'High', 'Critical'] &&
+        validStr(data.description, 15, 1000) &&
+        data.reportedDate is string &&
+        data.reportedDate.matches("^\\d{4}-\\d{2}-\\d{2}$") &&
+        validStr(data.locationText, 5, 200) &&
+        validStr(data.ward, 2, 60) &&
+        data.latitude is number && data.latitude >= -90 && data.latitude <= 90 &&
+        data.longitude is number && data.longitude >= -180 && data.longitude <= 180 &&
+        isValidImageDataOrEmpty(data.beforeImageData, false) &&
+        data.status in ['Pending', 'Assigned', 'In Progress', 'Completed'] &&
+        validStr(data.assignedStaffUid, 0, 128) &&
+        validStr(data.assignedStaffName, 0, 80) &&
+        validStr(data.resolutionNotes, 0, 1000) &&
+        isValidImageDataOrEmpty(data.proofImageData, true) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        (!('assignedAt' in data) || data.assignedAt is timestamp) &&
+        (!('completedAt' in data) || data.completedAt is timestamp);
+    }
+
+    function isValidAdminStatusTransition(prev, next) {
+      return prev == next ||
+        (prev == 'Pending' && next in ['Assigned', 'In Progress']) ||
+        (prev == 'Assigned' && next in ['In Progress', 'Completed']) ||
+        (prev == 'In Progress' && next == 'Completed');
+    }
+
+    function isValidStaffStatusTransition(prev, next) {
+      return prev == next ||
+        (prev == 'Assigned' && next in ['In Progress', 'Completed']) ||
+        (prev == 'In Progress' && next == 'Completed');
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      // PII (email, phone) is restricted strictly to the profile owner or an Admin.
+      allow read: if isOwner(userId) || isAdmin();
+
+      // Regular users can only self-register with role == 'citizen'.
+      // Elevated roles ('staff', 'admin') cannot be self-assigned.
+      allow create: if isAuthenticated() &&
+        isValidUserProfile(request.resource.data) &&
+        request.resource.data.uid == userId &&
+        (
+          (isOwner(userId) && request.resource.data.role == 'citizen') ||
+          isAdmin()
+        );
+
+      // Regular users can only update their own profile with role == 'citizen'
+      // and cannot modify or escalate any role field to 'admin' or 'staff'.
+      allow update: if isValidUserProfile(request.resource.data) &&
+        areImmutableFieldsUnchanged(['uid', 'createdAt', 'email']) &&
+        (
+          (isOwner(userId) &&
+            request.resource.data.role == 'citizen' &&
+            resource.data.role == 'citizen') ||
+          isAdmin()
+        );
+
+      allow delete: if false;
+    }
+
+    match /staff_directory/{staffId} {
+      // Admin-level staff directory: readable only by authorized admin or the staff owner.
+      allow read: if isAdmin() || isOwner(staffId);
+
+      allow create: if isValidStaffDirectory(request.resource.data) &&
+        request.resource.data.uid == staffId &&
+        (isAdmin() || (isOwner(staffId) && isStaff()));
+
+      allow update: if (isOwner(staffId) || isAdmin()) &&
+        isValidStaffDirectory(request.resource.data) &&
+        areImmutableFieldsUnchanged(['uid', 'createdAt']);
+
+      allow delete: if false;
+    }
+
+    match /complaints/{complaintId} {
+      // Signed-in users can look up a complaint by exact Complaint ID.
+      allow get: if isAuthenticated();
+
+      // Listing collections is scoped to Admins, the Citizen who reported it, or assigned Staff.
+      allow list: if isAdmin() ||
+        (isAuthenticated() && resource.data.citizenUid == request.auth.uid) ||
+        (isStaff() && resource.data.assignedStaffUid == request.auth.uid);
+
+      allow create: if isAuthenticated() &&
+        isValidComplaintSchema(request.resource.data) &&
+        request.resource.data.complaintId == complaintId &&
+        request.resource.data.citizenUid == request.auth.uid &&
+        request.resource.data.status == 'Pending' &&
+        request.resource.data.assignedStaffUid == '' &&
+        request.resource.data.assignedStaffName == '' &&
+        request.resource.data.proofImageData == '';
+
+      allow update: if isValidComplaintSchema(request.resource.data) &&
+        areImmutableFieldsUnchanged([
+          'complaintId', 'citizenUid', 'citizenName', 'category',
+          'severity', 'description', 'reportedDate', 'locationText',
+          'ward', 'latitude', 'longitude', 'beforeImageData', 'createdAt'
+        ]) &&
+        (
+          (isAdmin() &&
+            isValidAdminStatusTransition(resource.data.status, request.resource.data.status) &&
+            (request.resource.data.status != 'Completed' || request.resource.data.proofImageData != '')) ||
+          (isStaff() &&
+            resource.data.assignedStaffUid == request.auth.uid &&
+            areImmutableFieldsUnchanged(['assignedStaffUid', 'assignedStaffName', 'assignedAt']) &&
+            isValidStaffStatusTransition(resource.data.status, request.resource.data.status) &&
+            (request.resource.data.status != 'Completed' || request.resource.data.proofImageData != ''))
+        );
+
+      allow delete: if false;
+    }
+  }
+}

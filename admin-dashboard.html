@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard | Public Waste Collection Monitoring System</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <header class="site-header" id="site-header"></header>
+
+    <main class="page-section">
+      <div class="container">
+        <div id="config-notice-slot"></div>
+
+        <!-- Auth Gate -->
+        <div id="admin-auth-gate" class="card empty-state hidden">
+          <div class="icon-box" style="margin: 0 auto 1rem;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+          </div>
+          <h2>Operations Login Required</h2>
+          <p style="max-width: 500px; margin: 0.4rem auto 1.25rem;">
+            Sign in with an <strong>Admin</strong> or <strong>Cleaning Staff</strong> account to manage waste complaints and upload cleanup proof.
+          </p>
+          <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+            <a class="btn btn-primary" href="auth.html?mode=login">Login</a>
+            <a class="btn btn-secondary" href="auth.html?mode=register">Register Account</a>
+          </div>
+        </div>
+
+        <!-- Role Restricted Gate (for Citizens) -->
+        <div id="admin-role-gate" class="card empty-state hidden">
+          <h2>Admin or Cleaning Staff Role Required</h2>
+          <p id="admin-role-gate-msg" style="max-width: 520px; margin: 0.4rem auto 1.25rem;">
+            Your account is registered as a Citizen. Switch to your Citizen Dashboard to report or track waste issues.
+          </p>
+          <a class="btn btn-primary" href="citizen-dashboard.html">Go to Citizen Dashboard</a>
+        </div>
+
+        <!-- Main Operations Dashboard -->
+        <div id="admin-content" class="hidden">
+          <div class="section-header">
+            <div>
+              <h1 class="section-title" id="admin-page-title">Admin Operations Dashboard</h1>
+              <p class="section-subtitle" id="admin-welcome-subtitle">
+                View complaints, assign cleaning staff, update resolution statuses, and monitor completed work.
+              </p>
+            </div>
+            <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+              <button type="button" class="btn btn-secondary" id="admin-refresh-btn">Refresh Data</button>
+              <a class="btn btn-primary" href="track-complaint.html">Track by ID</a>
+            </div>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="grid grid-4" style="margin-bottom: 1.75rem;">
+            <div class="card stat-card">
+              <div>
+                <div class="stat-label">Total Complaints</div>
+                <div class="stat-value" id="adm-stat-total">0</div>
+              </div>
+              <div class="stat-icon stat-icon-green" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="card stat-card">
+              <div>
+                <div class="stat-label">Pending Assignment</div>
+                <div class="stat-value" id="adm-stat-pending">0</div>
+              </div>
+              <div class="stat-icon stat-icon-amber" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polyline points="12 6 12 12 16 14"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="card stat-card">
+              <div>
+                <div class="stat-label">Assigned / In Progress</div>
+                <div class="stat-value" id="adm-stat-active">0</div>
+              </div>
+              <div class="stat-icon stat-icon-blue" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="card stat-card">
+              <div>
+                <div class="stat-label">Completed Work</div>
+                <div class="stat-value" id="adm-stat-completed">0</div>
+              </div>
+              <div class="stat-icon stat-icon-green" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                  <polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- View Switcher & Filters -->
+          <div class="card" style="margin-bottom: 1.5rem;">
+            <div class="filter-bar">
+              <div class="filter-controls">
+                <label class="sr-only" for="adm-search-input">Search complaints</label>
+                <input
+                  id="adm-search-input"
+                  type="text"
+                  class="form-control"
+                  style="min-width: 220px; flex: 1;"
+                  placeholder="Search ID, ward, location, or citizen..."
+                />
+
+                <label class="sr-only" for="adm-status-filter">Status filter</label>
+                <select id="adm-status-filter" class="form-control">
+                  <option value="ALL">All Statuses</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Assigned">Assigned</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Completed">Completed</option>
+                </select>
+              </div>
+
+              <div style="display: flex; gap: 0.5rem;">
+                <button type="button" class="btn btn-primary btn-sm" id="view-all-btn">
+                  All Complaints Table
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" id="view-completed-btn">
+                  Monitor Completed Work
+                </button>
+              </div>
+            </div>
+
+            <div id="adm-staff-banner" class="field-hint"></div>
+          </div>
+
+          <div id="adm-error-box" class="alert alert-danger hidden" role="alert"></div>
+
+          <div id="adm-loading" class="card empty-state">
+            <span class="spinner" aria-hidden="true"></span>
+            <p style="margin-top: 0.65rem;">Loading complaints from Firestore...</p>
+          </div>
+
+          <div id="adm-empty" class="card empty-state hidden">
+            <p>No complaints match the current filter criteria.</p>
+          </div>
+
+          <!-- Complaints Operations Table -->
+          <div id="adm-table-wrap" class="table-wrap hidden">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Complaint ID</th>
+                  <th>Category &amp; Severity</th>
+                  <th>Location &amp; Ward</th>
+                  <th>Date</th>
+                  <th>Assigned Staff</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adm-complaints-tbody"></tbody>
+            </table>
+          </div>
+
+          <!-- Monitor Completed Work Gallery View -->
+          <div id="adm-completed-monitor" class="hidden">
+            <div class="section-header" style="margin-bottom: 1rem;">
+              <div>
+                <h2 class="section-title" style="font-size: 1.3rem;">Completed Work &amp; Cleaning Proof Monitor</h2>
+                <p class="section-subtitle">
+                  Verify side-by-side before and after cleanup evidence submitted for completed complaints.
+                </p>
+              </div>
+            </div>
+            <div id="adm-completed-grid" class="grid grid-2"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Manage / Assign / Proof Modal -->
+    <div id="manage-modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="manage-modal-title">
+      <div class="modal">
+        <div class="modal-header">
+          <h3 id="manage-modal-title">Manage Complaint</h3>
+          <button type="button" class="btn btn-ghost btn-sm" id="modal-close-btn" aria-label="Close modal">
+            ✕
+          </button>
+        </div>
+
+        <form id="manage-complaint-form" novalidate>
+          <div class="modal-body form-grid">
+            <div id="modal-summary-card" class="card" style="background: var(--green-50); padding: 1rem;"></div>
+            <div id="modal-error-alert" class="alert alert-danger hidden" role="alert"></div>
+
+            <!-- Admin-only Staff Assignment -->
+            <div class="form-group" id="modal-assign-group">
+              <label class="form-label" for="modal-staff-select">
+                Assign Cleaning Staff
+              </label>
+              <select id="modal-staff-select" class="form-control">
+                <option value="">-- Select registered cleaning staff --</option>
+              </select>
+              <span class="field-hint">
+                Assigning staff automatically moves a Pending complaint to Assigned.
+              </span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="modal-status-select">
+                Update Workflow Status <span class="required-mark">*</span>
+              </label>
+              <select id="modal-status-select" class="form-control" required></select>
+              <span id="modal-status-select-error" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="modal-notes">Resolution / Cleanup Notes</label>
+              <textarea
+                id="modal-notes"
+                class="form-control"
+                placeholder="Document crew arrival, waste cleared, or disposal notes..."
+              ></textarea>
+              <span id="modal-notes-error" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="modal-proof-input">
+                Cleaning Proof Photo (Required when marking Completed)
+              </label>
+              <div class="upload-box">
+                <input id="modal-proof-input" type="file" accept="image/*" class="form-control" style="background: var(--white);" />
+                <div id="modal-proof-preview-wrap" class="image-preview-frame hidden">
+                  <img id="modal-proof-preview" alt="Cleaning proof preview" />
+                </div>
+                <div id="modal-proof-meta" class="field-hint" style="margin-top: 0.4rem;"></div>
+              </div>
+              <span id="modal-proof-error" class="field-error"></span>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="modal-cancel-btn">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="modal-save-btn">Save Updates</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <footer class="site-footer" id="site-footer"></footer>
+
+    <script type="module" src="js/pages/admin-dashboard.js"></script>
+  </body>
+</html>

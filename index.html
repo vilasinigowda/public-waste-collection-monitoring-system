@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Home | Public Waste Collection Monitoring System</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <header class="site-header" id="site-header"></header>
+
+    <main>
+      <div class="container" id="config-notice-slot"></div>
+
+      <!-- Hero Section -->
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <div class="hero-eyebrow">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+              Civic Sanitation &amp; Accountability Platform
+            </div>
+            <h1>Cleaner Neighborhoods Through Real-Time Waste Monitoring</h1>
+            <p>
+              The <strong>Public Waste Collection Monitoring System</strong> connects citizens,
+              sanitation teams, and municipal administrators. Report uncollected garbage with GPS
+              coordinates and photos, track resolution progress by Complaint ID, and verify cleanup
+              with photographic proof.
+            </p>
+            <div class="hero-actions" id="hero-actions">
+              <a class="btn btn-hero-light btn-lg" href="auth.html?mode=register">
+                Create Free Account
+              </a>
+              <a class="btn btn-hero-outline btn-lg" href="auth.html?mode=login">
+                Sign In
+              </a>
+              <a class="btn btn-hero-outline btn-lg" href="track-complaint.html">
+                Track a Complaint
+              </a>
+            </div>
+          </div>
+
+          <aside class="hero-card" aria-label="4-Step Waste Monitoring Workflow">
+            <h2 class="hero-card-title">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+              </svg>
+              How the System Works
+            </h2>
+            <div class="workflow-list">
+              <div class="workflow-item">
+                <span class="workflow-step">1</span>
+                <div>
+                  <h3>Report Garbage Spot</h3>
+                  <p>Citizens upload a site photo, GPS coordinates, date, and waste description.</p>
+                </div>
+              </div>
+              <div class="workflow-item">
+                <span class="workflow-step">2</span>
+                <div>
+                  <h3>Assign Cleaning Staff</h3>
+                  <p>Administrators review incoming reports and dispatch ward cleaning staff.</p>
+                </div>
+              </div>
+              <div class="workflow-item">
+                <span class="workflow-step">3</span>
+                <div>
+                  <h3>Execute &amp; Update Status</h3>
+                  <p>Staff update progress from Pending to Assigned, In Progress, and Completed.</p>
+                </div>
+              </div>
+              <div class="workflow-item">
+                <span class="workflow-step">4</span>
+                <div>
+                  <h3>Verify Cleaning Proof</h3>
+                  <p>After-cleanup photos are attached so citizens can confirm completion.</p>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Quick Track Bar -->
+      <section class="page-section" style="padding-bottom: 0;">
+        <div class="container">
+          <div class="card">
+            <div class="section-header" style="margin-bottom: 1rem;">
+              <div>
+                <h2 class="section-title" style="font-size: 1.25rem;">Quick Complaint Status Lookup</h2>
+                <p class="section-subtitle">
+                  Already submitted a report? Enter your Complaint ID (e.g., <span class="mono">PWMS-2026-A4K9</span>) to view its live status.
+                </p>
+              </div>
+            </div>
+            <form id="home-quick-track-form" class="filter-bar" style="margin-bottom: 0;" novalidate>
+              <div class="filter-controls" style="width: 100%;">
+                <label class="sr-only" for="quick-track-id">Complaint ID</label>
+                <input
+                  id="quick-track-id"
+                  type="text"
+                  class="form-control"
+                  style="flex: 1; min-width: 220px;"
+                  placeholder="Enter Complaint ID (e.g. PWMS-2026-A4K9)"
+                />
+                <button type="submit" class="btn btn-primary">Track Status</button>
+              </div>
+              <div id="quick-track-id-error" class="field-error" style="width: 100%;"></div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- System Modules / Portals -->
+      <section class="page-section">
+        <div class="container">
+          <div class="section-centered">
+            <h2 class="section-title">Role-Based Portals &amp; Capabilities</h2>
+            <p class="section-subtitle">
+              Designed for transparent civic sanitation management with Firebase Authentication and Cloud Firestore.
+            </p>
+          </div>
+
+          <div class="grid grid-3">
+            <article class="card card-hover">
+              <div class="icon-box" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </svg>
+              </div>
+              <h3>Citizen Portal</h3>
+              <p>
+                Monitor personal complaint statistics, submit geo-tagged garbage reports with photos,
+                and verify cleaning proof photos once resolved.
+              </p>
+              <div style="margin-top: 1.1rem;">
+                <a class="btn btn-secondary btn-sm" href="citizen-dashboard.html">Open Citizen Dashboard</a>
+              </div>
+            </article>
+
+            <article class="card card-hover">
+              <div class="icon-box" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                  <circle cx="12" cy="10" r="3"/>
+                </svg>
+              </div>
+              <h3>GPS Waste Reporting</h3>
+              <p>
+                Capture live GPS coordinates via browser geolocation, attach compressed site images,
+                record observation dates, and classify waste severity.
+              </p>
+              <div style="margin-top: 1.1rem;">
+                <a class="btn btn-secondary btn-sm" href="report-garbage.html">Report Garbage Now</a>
+              </div>
+            </article>
+
+            <article class="card card-hover">
+              <div class="icon-box" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="7" height="9" rx="1"/>
+                  <rect x="14" y="3" width="7" height="5" rx="1"/>
+                  <rect x="14" y="12" width="7" height="9" rx="1"/>
+                  <rect x="3" y="16" width="7" height="5" rx="1"/>
+                </svg>
+              </div>
+              <h3>Admin &amp; Staff Operations</h3>
+              <p>
+                View all ward complaints, assign registered cleaning staff, advance workflow statuses,
+                attach cleaning proof photos, and monitor completed work.
+              </p>
+              <div style="margin-top: 1.1rem;">
+                <a id="home-admin-link" class="btn btn-secondary btn-sm hidden" href="admin-dashboard.html">Open Admin Dashboard</a>
+                <span id="home-admin-restricted" class="field-hint">Restricted to authorized municipal staff &amp; administrator.</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Societal Impact Benefits -->
+      <section class="page-section" style="padding-top: 0;">
+        <div class="container">
+          <div class="grid grid-4">
+            <div class="card">
+              <div class="stat-label">Geotagged Evidence</div>
+              <h3 style="margin-top: 0.4rem;">Accurate Coordinates</h3>
+              <p>Pinpoints illegal dumping spots and overflowing bins with latitude/longitude and street landmarks.</p>
+            </div>
+            <div class="card">
+              <div class="stat-label">Photo Verification</div>
+              <h3 style="margin-top: 0.4rem;">Before &amp; After Proof</h3>
+              <p>Side-by-side site photos and post-cleanup proof photos prevent premature ticket closures.</p>
+            </div>
+            <div class="card">
+              <div class="stat-label">Role Security</div>
+              <h3 style="margin-top: 0.4rem;">Firebase Auth + RBAC</h3>
+              <p>Separate workflows for Citizens, Cleaning Staff, and Admins protected by Firestore rules.</p>
+            </div>
+            <div class="card">
+              <div class="stat-label">Real-Time Cloud</div>
+              <h3 style="margin-top: 0.4rem;">Firestore Persistence</h3>
+              <p>All accounts, assignments, status updates, and complaints persist directly in Cloud Firestore.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer" id="site-footer"></footer>
+
+    <script type="module" src="js/pages/home.js"></script>
+  </body>
+</html>

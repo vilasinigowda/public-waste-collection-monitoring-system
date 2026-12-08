@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Report Garbage | Public Waste Collection Monitoring System</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <header class="site-header" id="site-header"></header>
+
+    <main class="page-section">
+      <div class="container">
+        <div id="config-notice-slot"></div>
+
+        <!-- Auth Gate -->
+        <div id="report-auth-gate" class="card empty-state hidden">
+          <div class="icon-box" style="margin: 0 auto 1rem;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+              <circle cx="12" cy="10" r="3"/>
+            </svg>
+          </div>
+          <h2>Login Required to Submit a Waste Report</h2>
+          <p style="max-width: 500px; margin: 0.4rem auto 1.25rem;">
+            Every garbage complaint is linked to an authenticated citizen account so you can track its resolution and cleaning proof.
+          </p>
+          <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+            <a class="btn btn-primary" href="auth.html?mode=login">Login</a>
+            <a class="btn btn-secondary" href="auth.html?mode=register">Register</a>
+          </div>
+        </div>
+
+        <!-- Report Form Section -->
+        <div id="report-content" class="hidden">
+          <div class="section-header">
+            <div>
+              <h1 class="section-title">Report Garbage / Uncollected Waste</h1>
+              <p class="section-subtitle">
+                Provide accurate GPS coordinates, date, description, and site photo for rapid municipal cleanup.
+              </p>
+            </div>
+            <a class="btn btn-secondary" href="citizen-dashboard.html">Back to Dashboard</a>
+          </div>
+
+          <div id="report-success-banner" class="alert alert-success hidden" role="status"></div>
+          <div id="report-error-banner" class="alert alert-danger hidden" role="alert"></div>
+
+          <div class="card">
+            <form id="report-form" class="form-grid" novalidate>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label" for="rep-category">
+                    Waste Category <span class="required-mark">*</span>
+                  </label>
+                  <select id="rep-category" class="form-control" required>
+                    <option value="">-- Select waste category --</option>
+                    <option value="Overflowing Public Bin">Overflowing Public Bin</option>
+                    <option value="Illegal Dumping">Illegal Dumping</option>
+                    <option value="Uncollected Household Waste">Uncollected Household Waste</option>
+                    <option value="Drainage / Gutter Blockage">Drainage / Gutter Blockage</option>
+                    <option value="Construction Debris">Construction Debris</option>
+                    <option value="Organic / Market Waste">Organic / Market Waste</option>
+                  </select>
+                  <span id="rep-category-error" class="field-error"></span>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="rep-severity">
+                    Severity Level <span class="required-mark">*</span>
+                  </label>
+                  <select id="rep-severity" class="form-control" required>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                    <option value="High">High</option>
+                    <option value="Critical">Critical (Health / Road Hazard)</option>
+                  </select>
+                  <span id="rep-severity-error" class="field-error"></span>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label" for="rep-date">
+                    Observation Date <span class="required-mark">*</span>
+                  </label>
+                  <input id="rep-date" type="date" class="form-control" required />
+                  <span id="rep-date-error" class="field-error"></span>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="rep-ward">
+                    Ward / Zone <span class="required-mark">*</span>
+                  </label>
+                  <input
+                    id="rep-ward"
+                    type="text"
+                    class="form-control"
+                    placeholder="e.g. Ward 12 - Green Park"
+                    required
+                  />
+                  <span id="rep-ward-error" class="field-error"></span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="rep-location">
+                  Street Address / Landmark <span class="required-mark">*</span>
+                </label>
+                <input
+                  id="rep-location"
+                  type="text"
+                  class="form-control"
+                  placeholder="e.g. Near Municipal Park Gate, Main Road"
+                  required
+                />
+                <span id="rep-location-error" class="field-error"></span>
+              </div>
+
+              <!-- GPS Capture -->
+              <div class="card" style="background: var(--green-50);">
+                <div class="filter-bar" style="margin-bottom: 0.75rem;">
+                  <div>
+                    <h3 style="margin: 0; font-size: 1rem;">GPS Coordinates <span class="required-mark">*</span></h3>
+                    <p style="margin: 0.2rem 0 0; font-size: 0.85rem; color: var(--text-secondary);">
+                      Use live browser GPS or enter verified latitude and longitude.
+                    </p>
+                  </div>
+                  <button type="button" class="btn btn-primary btn-sm" id="capture-gps-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="3"/>
+                      <path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>
+                    </svg>
+                    Capture Current GPS
+                  </button>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label class="form-label" for="rep-lat">Latitude</label>
+                    <input
+                      id="rep-lat"
+                      type="number"
+                      step="any"
+                      class="form-control"
+                      placeholder="e.g. 12.971599"
+                      required
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="rep-lng">Longitude</label>
+                    <input
+                      id="rep-lng"
+                      type="number"
+                      step="any"
+                      class="form-control"
+                      placeholder="e.g. 77.594563"
+                      required
+                    />
+                  </div>
+                </div>
+                <div id="gps-status-text" class="field-hint" style="margin-top: 0.45rem;"></div>
+                <span id="rep-gps-error" class="field-error"></span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="rep-description">
+                  Waste Description <span class="required-mark">*</span>
+                </label>
+                <textarea
+                  id="rep-description"
+                  class="form-control"
+                  placeholder="Describe the type and volume of garbage, accessibility, and any urgent hazards (minimum 15 characters)..."
+                  required
+                ></textarea>
+                <div style="display: flex; justify-content: space-between; gap: 1rem;">
+                  <span id="rep-description-error" class="field-error"></span>
+                  <span id="rep-desc-count" class="field-hint">0 / 1000</span>
+                </div>
+              </div>
+
+              <!-- Image Upload -->
+              <div class="form-group">
+                <label class="form-label" for="rep-image">
+                  Garbage Site Photo <span class="required-mark">*</span>
+                </label>
+                <div class="upload-box">
+                  <input
+                    id="rep-image"
+                    type="file"
+                    accept="image/*"
+                    class="form-control"
+                    style="background: var(--white);"
+                    required
+                  />
+                  <p class="field-hint" style="margin: 0.55rem 0 0;">
+                    Images are automatically resized and compressed in your browser before saving to Firestore.
+                  </p>
+                  <div id="rep-image-preview-wrap" class="image-preview-frame hidden">
+                    <img id="rep-image-preview" alt="Selected garbage site preview" />
+                  </div>
+                  <div id="rep-image-meta" class="field-hint" style="margin-top: 0.4rem;"></div>
+                </div>
+                <span id="rep-image-error" class="field-error"></span>
+              </div>
+
+              <div style="display: flex; gap: 0.85rem; flex-wrap: wrap; justify-content: flex-end;">
+                <button type="reset" class="btn btn-secondary" id="rep-reset-btn">Clear Form</button>
+                <button type="submit" class="btn btn-primary btn-lg" id="rep-submit-btn">
+                  Submit Garbage Complaint
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer" id="site-footer"></footer>
+
+    <script type="module" src="js/pages/report-garbage.js"></script>
+  </body>
+</html>

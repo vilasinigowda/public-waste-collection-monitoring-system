@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Track Complaint | Public Waste Collection Monitoring System</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <header class="site-header" id="site-header"></header>
+
+    <main class="page-section">
+      <div class="container">
+        <div id="config-notice-slot"></div>
+
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Track Complaint Status</h1>
+            <p class="section-subtitle">
+              Look up any complaint by ID to inspect workflow progress, GPS location, and cleaning proof photo.
+            </p>
+          </div>
+          <a class="btn btn-primary" href="report-garbage.html">+ New Waste Report</a>
+        </div>
+
+        <!-- Search Card -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <form id="track-search-form" novalidate>
+            <div class="filter-bar" style="margin-bottom: 0;">
+              <div class="filter-controls" style="width: 100%;">
+                <label class="sr-only" for="track-id-input">Complaint ID</label>
+                <input
+                  id="track-id-input"
+                  type="text"
+                  class="form-control mono"
+                  style="flex: 1; min-width: 240px;"
+                  placeholder="Enter Complaint ID (e.g. PWMS-2026-A4K9)"
+                  required
+                />
+                <button type="submit" class="btn btn-primary" id="track-search-btn">
+                  Search Complaint
+                </button>
+              </div>
+              <div id="track-id-input-error" class="field-error" style="width: 100%;"></div>
+            </div>
+          </form>
+
+          <div id="track-auth-hint" class="alert alert-info hidden" style="margin-top: 1rem; margin-bottom: 0;">
+            <span>
+              Please <a href="auth.html?mode=login"><strong>sign in</strong></a> to look up complaint records from Firestore (required by database security rules).
+            </span>
+          </div>
+
+          <div id="my-recent-complaints" class="hidden" style="margin-top: 1.1rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+            <div class="form-label" style="margin-bottom: 0.5rem;">Quick Select — My Recent Complaints</div>
+            <div id="my-recent-chips" style="display: flex; flex-wrap: wrap; gap: 0.5rem;"></div>
+          </div>
+        </div>
+
+        <div id="track-loading" class="card empty-state hidden">
+          <span class="spinner" aria-hidden="true"></span>
+          <p style="margin-top: 0.65rem;">Fetching complaint details...</p>
+        </div>
+
+        <div id="track-error" class="alert alert-danger hidden" role="alert"></div>
+
+        <!-- Result Card -->
+        <div id="track-result" class="hidden">
+          <div class="card" style="margin-bottom: 1.5rem;">
+            <div class="section-header" style="margin-bottom: 0.75rem;">
+              <div>
+                <div class="stat-label">Complaint Reference</div>
+                <h2 class="section-title mono" id="res-complaint-id" style="margin-top: 0.2rem;">—</h2>
+              </div>
+              <div id="res-status-badge"></div>
+            </div>
+
+            <!-- 4-Step Progress Bar -->
+            <div class="stepper" id="res-stepper" aria-label="Complaint status progress"></div>
+
+            <div class="grid grid-2" style="margin-top: 1.25rem;">
+              <div class="card" style="background: var(--bg);">
+                <h3 style="margin-bottom: 0.75rem;">Incident Details</h3>
+                <p><strong>Category:</strong> <span id="res-category">—</span></p>
+                <p style="margin-top: 0.35rem;"><strong>Severity:</strong> <span id="res-severity">—</span></p>
+                <p style="margin-top: 0.35rem;"><strong>Observation Date:</strong> <span id="res-date">—</span></p>
+                <p style="margin-top: 0.35rem;"><strong>Reported By:</strong> <span id="res-citizen">—</span></p>
+                <p style="margin-top: 0.6rem;"><strong>Description:</strong></p>
+                <p id="res-description" style="margin-top: 0.2rem; color: var(--text-primary);"></p>
+              </div>
+
+              <div class="card" style="background: var(--bg);">
+                <h3 style="margin-bottom: 0.75rem;">Location &amp; Cleanup Assignment</h3>
+                <p><strong>Ward / Zone:</strong> <span id="res-ward">—</span></p>
+                <p style="margin-top: 0.35rem;"><strong>Address / Landmark:</strong> <span id="res-location">—</span></p>
+                <p style="margin-top: 0.35rem;">
+                  <strong>GPS Coordinates:</strong>
+                  <span id="res-coords" class="mono">—</span>
+                  <span id="res-map-link-wrap"></span>
+                </p>
+                <p style="margin-top: 0.35rem;"><strong>Assigned Staff:</strong> <span id="res-staff">—</span></p>
+                <p style="margin-top: 0.6rem;"><strong>Resolution / Cleanup Notes:</strong></p>
+                <p id="res-notes" style="margin-top: 0.2rem; color: var(--text-primary);">—</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Before & After Photo Proof -->
+          <div class="photo-compare">
+            <div class="photo-card">
+              <div class="photo-card-head">Reported Garbage Photo (Before)</div>
+              <div class="photo-card-body" id="res-before-photo"></div>
+            </div>
+
+            <div class="photo-card">
+              <div class="photo-card-head">Cleaning Proof Photo (After)</div>
+              <div class="photo-card-body" id="res-proof-photo"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer" id="site-footer"></footer>
+
+    <script type="module" src="js/pages/track-complaint.js"></script>
+  </body>
+</html>

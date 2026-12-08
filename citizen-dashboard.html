@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Citizen Dashboard | Public Waste Collection Monitoring System</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <header class="site-header" id="site-header"></header>
+
+    <main class="page-section">
+      <div class="container">
+        <div id="config-notice-slot"></div>
+
+        <!-- Auth Gate -->
+        <div id="citizen-auth-gate" class="card empty-state hidden">
+          <div class="icon-box" style="margin: 0 auto 1rem;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </div>
+          <h2>Sign In Required</h2>
+          <p style="max-width: 480px; margin: 0.4rem auto 1.25rem;">
+            Please sign in with your account to view your personal complaint statistics and submitted waste reports.
+          </p>
+          <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+            <a class="btn btn-primary" href="auth.html?mode=login">Login</a>
+            <a class="btn btn-secondary" href="auth.html?mode=register">Register as Citizen</a>
+          </div>
+        </div>
+
+        <!-- Dashboard Content -->
+        <div id="citizen-dashboard-content" class="hidden">
+          <div class="section-header">
+            <div>
+              <h1 class="section-title">Citizen Dashboard</h1>
+              <p class="section-subtitle" id="citizen-welcome-text">
+                Track your environmental reports and monitor municipal cleanup progress.
+              </p>
+            </div>
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+              <a class="btn btn-primary" href="report-garbage.html">
+                + Report Garbage
+              </a>
+              <a class="btn btn-secondary" href="track-complaint.html">
+                Track Complaint by ID
+              </a>
+            </div>
+          </div>
+
+          <!-- KPI Statistics -->
+          <div class="grid grid-4" style="margin-bottom: 1.75rem;">
+            <div class="card stat-card">
+              <div>
+                <div class="stat-label">Total Complaints</div>
+                <div class="stat-value" id="stat-total">0</div>
+              </div>
+              <div class="stat-icon stat-icon-green" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="card stat-card">
+              <div>
+                <div class="stat-label">Pending Review</div>
+                <div class="stat-value" id="stat-pending">0</div>
+              </div>
+              <div class="stat-icon stat-icon-amber" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polyline points="12 6 12 12 16 14"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="card stat-card">
+              <div>
+                <div class="stat-label">Assigned / Active</div>
+                <div class="stat-value" id="stat-active">0</div>
+              </div>
+              <div class="stat-icon stat-icon-blue" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="1" y="3" width="15" height="13"/>
+                  <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+                  <circle cx="5.5" cy="18.5" r="2.5"/>
+                  <circle cx="18.5" cy="18.5" r="2.5"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="card stat-card">
+              <div>
+                <div class="stat-label">Completed</div>
+                <div class="stat-value" id="stat-completed">0</div>
+              </div>
+              <div class="stat-icon stat-icon-green" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                  <polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Navigation Cards -->
+          <div class="grid grid-3" style="margin-bottom: 2rem;">
+            <a class="card card-hover" href="report-garbage.html" style="text-decoration: none;">
+              <div class="icon-box" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                  <circle cx="12" cy="13" r="4"/>
+                </svg>
+              </div>
+              <h3>Submit New Complaint</h3>
+              <p>Upload a photo, GPS coordinates, date, and description of uncollected waste.</p>
+            </a>
+
+            <a class="card card-hover" href="track-complaint.html" style="text-decoration: none;">
+              <div class="icon-box" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"/>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+              </div>
+              <h3>Track Complaint &amp; Proof</h3>
+              <p>Inspect live status milestones, GPS location, and after-cleaning proof photo.</p>
+            </a>
+
+            <a class="card card-hover" href="index.html" style="text-decoration: none;">
+              <div class="icon-box" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                  <polyline points="9 22 9 12 15 12 15 22"/>
+                </svg>
+              </div>
+              <h3>Project Overview</h3>
+              <p>Review the Public Waste Collection Monitoring workflow and civic guidelines.</p>
+            </a>
+          </div>
+
+          <!-- Complaints List -->
+          <div class="card">
+            <div class="filter-bar">
+              <div>
+                <h2 class="section-title" style="font-size: 1.25rem;">My Submitted Complaints</h2>
+                <p class="section-subtitle">Click Track Details to see status updates and cleaning proof photos.</p>
+              </div>
+              <div class="filter-controls" style="justify-content: flex-end;">
+                <label class="sr-only" for="citizen-status-filter">Filter by status</label>
+                <select id="citizen-status-filter" class="form-control">
+                  <option value="ALL">All Statuses</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Assigned">Assigned</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Completed">Completed</option>
+                </select>
+                <button type="button" class="btn btn-secondary btn-sm" id="citizen-refresh-btn">
+                  Refresh
+                </button>
+              </div>
+            </div>
+
+            <div id="citizen-error-box" class="alert alert-danger hidden"></div>
+
+            <div id="citizen-loading" class="empty-state">
+              <span class="spinner" aria-hidden="true"></span>
+              <p style="margin-top: 0.65rem;">Loading your complaints from Firestore...</p>
+            </div>
+
+            <div id="citizen-empty" class="empty-state hidden">
+              <p style="margin-bottom: 1rem;">No complaints found matching your filter.</p>
+              <a class="btn btn-primary btn-sm" href="report-garbage.html">Report Your First Waste Issue</a>
+            </div>
+
+            <div id="citizen-table-wrap" class="table-wrap hidden">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Complaint ID</th>
+                    <th>Category</th>
+                    <th>Location &amp; Ward</th>
+                    <th>Date</th>
+                    <th>Assigned Staff</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="citizen-complaints-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer" id="site-footer"></footer>
+
+    <script type="module" src="js/pages/citizen-dashboard.js"></script>
+  </body>
+</html>
