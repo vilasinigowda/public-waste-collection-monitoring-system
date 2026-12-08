@@ -128,3 +128,8 @@ To provision a **Cleaning Staff** account:
 1. Register the staff member as a **Citizen** on `auth.html?mode=register` (this creates their Firebase Auth account and `users/{uid}` document).
 2. In **Firebase Console > Firestore Database > `users/{uid}`**, update their `role` field from `"citizen"` to `"staff"`.
 3. Add a matching document in `staff_directory/{uid}` with `{ uid, fullName, ward, active: true, createdAt: <Timestamp> }` so they appear in the Admin Dashboard assignment dropdown.
+
+
+
+   you can check the live working site here
+   https://vilasinigowda.github.io/public-waste-collection-monitoring-system/
